@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     description: "Административен панел за DbExam.",
   },
   robots: { index: true, follow: true },
-  icons: { icon: "/favicon.ico", shortcut: "/favicon.ico" },
+  icons: { icon: "/db.png", shortcut: "/db.png" },
 }
 
 export default async function RootLayout({
