@@ -1,7 +1,7 @@
 const getSecurityHeaders = () => {
   const isProd = process.env.NODE_ENV === "production";
 
-  const API_URL = "https://db-exam-api.popovicmarko1343.workers.dev";
+  const API_URL = "http://localhost:8080";
 
   const csp = {
     "default-src": ["'self'"],

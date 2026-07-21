@@ -80,7 +80,7 @@ const attemptTokenRefresh = async () => {
 }
 
 export default kyInstance.create({
-  prefixUrl: "https://db-exam-api.popovicmarko1343.workers.dev",
+  prefixUrl: "http://localhost:8080",
   timeout: 25000,
   hooks: {
     beforeRequest: [
