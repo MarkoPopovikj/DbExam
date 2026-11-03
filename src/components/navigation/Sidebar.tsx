@@ -1,97 +1,78 @@
-"use client"
-
 import { RiArrowLeftSLine } from "@remixicon/react"
-import { setCookie } from "cookies-next"
-import { useState } from "react"
-import dynamic from "next/dynamic"
+import { useEffect, useState } from "react"
 
 import { navigation } from "@/config/navigation"
-import { cx } from "@/lib/utils"
-import { SidebarSkeleton } from "./SidebarSkeleton"
-import MobileSidebar from "./MobileSidebar"
-import {
-  UserIdentityCardDesktop,
-  UserIdentityCardMobile,
-} from "./UserIdentityCard"
+import { cx, focusRing } from "@/lib/utils"
+import { BrandCard } from "./BrandCard"
+import { MobileSidebar } from "./MobileSidebar"
+import { SidebarLink } from "./SidebarLink"
+import { UserProfileDesktop, UserProfileMobile } from "./UserMenu"
 
-const SidebarMenu = dynamic(
-  () => import("./SidebarMenu").then((mod) => ({ default: mod.SidebarMenu })),
-  { loading: () => <SidebarSkeleton isLoading={true} /> },
-)
+const COLLAPSED_KEY = "dbexam.sidebarCollapsed"
 
-const UserProfileDesktop = dynamic(
-  () =>
-    import("./UserProfile").then((mod) => ({
-      default: mod.UserProfileDesktop,
-    })),
-  {
-    loading: () => (
-      <div className="h-12 w-full animate-pulse rounded bg-gray-100 dark:bg-gray-800" />
-    ),
-  },
-)
+// MGeodetWEB's sidebar: brand on top, links, the user menu at the bottom, and a
+// handle in the gutter that collapses it (also Ctrl+B).
+export function Sidebar() {
+  const [isCollapsed, setIsCollapsed] = useState(false)
 
-const UserProfileMobile = dynamic(
-  () =>
-    import("./UserProfile").then((mod) => ({ default: mod.UserProfileMobile })),
-  {
-    loading: () => (
-      <div className="h-10 w-10 animate-pulse rounded-full bg-gray-100 dark:bg-gray-800" />
-    ),
-  },
-)
+  useEffect(() => {
+    setIsCollapsed(localStorage.getItem(COLLAPSED_KEY) === "true")
+  }, [])
 
-export function Sidebar({ initialCollapsed }: { initialCollapsed?: boolean }) {
-  const [isCollapsed, setIsCollapsed] = useState(initialCollapsed || false)
-
-  const toggleSidebar = () => {
-    setIsCollapsed((prev) => {
-      const next = !prev
-      setCookie("sidebarCollapsed", next.toString(), {
-        maxAge: 30 * 24 * 60 * 60,
-      })
-      return next
+  const toggle = () => {
+    setIsCollapsed((previous) => {
+      localStorage.setItem(COLLAPSED_KEY, String(!previous))
+      return !previous
     })
   }
 
+  // Ctrl+B / Cmd+B toggles the sidebar, except while typing in a field.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "b") return
+      const target = event.target as HTMLElement | null
+      if (target?.closest("input, textarea, select, [contenteditable='true']")) return
+      event.preventDefault()
+      toggle()
+    }
+    document.addEventListener("keydown", onKeyDown)
+    return () => document.removeEventListener("keydown", onKeyDown)
+  }, [])
+
   return (
     <>
-      <nav className="sticky top-0 hidden h-screen border-r border-gray-200 lg:z-30 lg:flex dark:border-gray-800">
+      <nav className="sticky top-0 hidden h-screen lg:z-30 lg:flex">
         <aside
           className={cx(
-            "flex flex-col bg-white transition-[width] duration-300 dark:bg-gray-950",
+            "flex flex-col transition-[width] duration-300",
             isCollapsed ? "w-20" : "w-64",
           )}
         >
-          <div className="border-b border-gray-100 p-4 dark:border-gray-900">
-            <UserIdentityCardDesktop isCollapsed={isCollapsed} />
+          <div className="p-4 pb-2">
+            <BrandCard isCollapsed={isCollapsed} />
           </div>
 
           <div className="flex-1 overflow-y-auto px-3 py-4">
-            <SidebarMenu isCollapsed={isCollapsed} items={navigation} />
+            <ul role="list" className="space-y-0.5">
+              {navigation.map((item) => (
+                <li key={item.to}>
+                  <SidebarLink item={item} isCollapsed={isCollapsed} />
+                </li>
+              ))}
+            </ul>
           </div>
 
-          <div className="border-t border-gray-100 p-4 dark:border-gray-900">
+          <div className="p-4 pt-2">
             <UserProfileDesktop isCollapsed={isCollapsed} />
           </div>
         </aside>
 
-        <div className="group relative flex h-full items-center">
-          <button
-            onClick={toggleSidebar}
-            className={cx(
-              "absolute -left-4 z-50 flex h-8 w-8 items-center justify-center rounded-full border border-gray-200 bg-white shadow-sm transition-transform hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-950",
-              isCollapsed && "rotate-180",
-            )}
-          >
-            <RiArrowLeftSLine className="size-5 text-gray-500" />
-          </button>
-        </div>
+        <CollapseHandle collapsed={isCollapsed} onToggle={toggle} />
       </nav>
 
       <header className="sticky top-0 z-40 flex h-16 items-center justify-between gap-3 border-b border-gray-200 bg-white px-3 sm:px-4 lg:hidden dark:border-gray-800 dark:bg-gray-950">
         <div className="min-w-0 flex-1">
-          <UserIdentityCardMobile />
+          <BrandCard />
         </div>
         <div className="flex items-center gap-2">
           <UserProfileMobile />
@@ -99,5 +80,49 @@ export function Sidebar({ initialCollapsed }: { initialCollapsed?: boolean }) {
         </div>
       </header>
     </>
+  )
+}
+
+// The gutter between the sidebar and the content card. The whole strip is the
+// button: a grip at rest, an arrow on hover or keyboard focus.
+function CollapseHandle({
+  collapsed,
+  onToggle,
+}: {
+  collapsed: boolean
+  onToggle: () => void
+}) {
+  const label = collapsed ? "Рашири мени" : "Собери мени"
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-label={`${label} (Ctrl+B)`}
+      aria-expanded={!collapsed}
+      title={`${label} (Ctrl+B)`}
+      className={cx(
+        "group relative mr-1 flex h-full w-3 shrink-0 cursor-pointer items-center justify-center rounded-md",
+        focusRing,
+      )}
+    >
+      <span
+        className={cx(
+          "h-5 w-[3px] rounded-full bg-gray-400 transition-all duration-200 motion-reduce:transition-none dark:bg-gray-600",
+          collapsed
+            ? "opacity-0"
+            : "opacity-70 group-hover:-translate-x-1 group-hover:opacity-0 group-focus-visible:opacity-0",
+        )}
+        aria-hidden="true"
+      />
+      <RiArrowLeftSLine
+        className={cx(
+          "absolute size-5 text-gray-400 transition-all duration-200 group-hover:text-gray-700 motion-reduce:transition-none dark:text-gray-500 dark:group-hover:text-gray-200",
+          collapsed
+            ? "rotate-180 opacity-100 group-hover:translate-x-0.5"
+            : "translate-x-1 opacity-0 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100",
+        )}
+        aria-hidden="true"
+      />
+    </button>
   )
 }

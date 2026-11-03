@@ -18,8 +18,9 @@ const buttonVariants = tv({
       primary: [
         "border-transparent",
         "text-white dark:text-gray-900",
-        "bg-primary-600 dark:bg-primary-500",
-        "hover:bg-primary-500 dark:hover:bg-primary-600",
+        // Dark mode takes the light end of the gray scale, so the dark text keeps its contrast.
+        "bg-primary-600 dark:bg-primary-200",
+        "hover:bg-primary-500 dark:hover:bg-primary-300",
         "disabled:bg-primary-100 disabled:text-gray-400",
         "disabled:dark:bg-primary-800 disabled:dark:text-primary-400",
       ],

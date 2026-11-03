@@ -1,6 +1,5 @@
 // Tremor Raw Dropdown Menu [v0.0.0]
 
-"use client"
 
 import * as DropdownMenuPrimitives from "@radix-ui/react-dropdown-menu"
 import {
@@ -13,18 +12,10 @@ import * as React from "react"
 
 import { cx } from "@/lib/utils"
 
-const DropdownMenu = React.forwardRef<
-  React.ElementRef<typeof DropdownMenuPrimitives.Root>,
-  React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitives.Root>
->((props, ref) => {
-  return (
-    <DropdownMenuPrimitives.Root
-      ref={ref}
-      {...props}
-      suppressHydrationWarning
-    />
-  )
-})
+// Radix's Root renders no element, so it takes no ref (newer Radix types say so).
+const DropdownMenu = (
+  props: React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitives.Root>,
+) => <DropdownMenuPrimitives.Root {...props} />
 DropdownMenu.displayName = "DropdownMenu"
 
 const DropdownMenuTrigger = DropdownMenuPrimitives.Trigger

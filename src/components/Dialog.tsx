@@ -58,7 +58,8 @@ const DialogContent = React.forwardRef<
           ref={forwardedRef}
           className={cx(
             // base
-            "fixed left-1/2 top-1/2 z-50 w-[95vw] max-w-2xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl border p-6 shadow-xl",
+            // max-h keeps a tall form inside a phone screen; the content scrolls instead
+            "fixed left-1/2 top-1/2 z-50 max-h-[calc(100dvh-2rem)] w-[95vw] max-w-2xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl border p-6 shadow-xl",
             // border color
             "border-gray-200/80 dark:border-gray-800/80",
             // background color

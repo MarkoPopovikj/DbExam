@@ -49,3 +49,9 @@ next-env.d.ts
 .vscode/
 .cursor/
 .agents/
+# TanStack Start / Vite
+/.output
+/.tanstack
+/dist
+!.env.example
+src/routeTree.gen.ts

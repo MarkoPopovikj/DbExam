@@ -1,23 +1,11 @@
-import * as auth from "./modules/auth"
-import * as users from "./modules/user"
-import * as lookupDictionaries from './modules/lookupDictionary'
-import * as lookupValues from "./modules/lookupValue"
-import * as jobTypes from "./modules/jobType"
-import * as jobSteps from "./modules/jobStep"
-import * as jobAttributes from "./modules/jobAttribute"
-import * as jobs from "./modules/job"
-import * as jobDocuments from "./modules/jobDocument"
-import * as jobValues from "./modules/jobValue"
+// Barrel for the DbExamAPI layer, as in Eozs. Import `{ api }` and reach any
+// endpoint as `api.<resource>.<fn>()`. Modules live in ./modules, one per controller.
+
+import * as auth from "@/lib/api/modules/auth"
 
 export const api = {
   auth,
-  users,
-  lookupDictionaries,
-  lookupValues,
-  jobTypes,
-  jobSteps,
-  jobAttributes,
-  jobs,
-  jobDocuments,
-  jobValues,
 }
+
+export { API_BASE_URL } from "@/lib/api/clients/ky"
+export { getRequestErrorMessage } from "@/lib/api/errors"
